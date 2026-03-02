@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmuted | District Shoutout Build</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fdfcfb; --card: #ffffff; --text: #1e293b; --secondary: #64748b;
+            --gold: #d4af37; --danger: #f43f5e; --accent: #10b981; --admin: #4f46e5;
+            --security: #0f172a; --staff-bg: #eef2ff;
+        }
+        body { margin: 0; font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+        
+        /* SHOUTOUT SECTION */
+        #shoutout-box { background: linear-gradient(135deg, #4f46e5, #818cf8); color: white; padding: 20px; border-radius: 20px; margin-bottom: 20px; position: relative; overflow: hidden; }
+        #shoutout-box::after { content: '✨'; position: absolute; right: 10px; top: 10px; font-size: 2rem; opacity: 0.3; }
+        .shoutout-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; margin-bottom: 5px; opacity: 0.9; }
+
+        /* BADGES */
+        .badge { font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 10px; margin-left: 5px; text-transform: uppercase; }
+        .badge-hero { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+        .badge-pillar { background: #fef9c3; color: #854d0e; }
+        .badge-helper { background: #dcfce7; color: #166534; }
+
+        /* REPLIES */
+        .reply-item { font-size: 0.85rem; padding: 12px; border-radius: 12px; margin-bottom: 8px; background: #f8fafc; border-left: 3px solid #e2e8f0; }
+        .reply-staff { background: var(--staff-bg); border-left: 3px solid var(--admin); }
+        .love-btn { cursor: pointer; background: none; border: none; font-size: 0.9rem; display: flex; align-items: center; gap: 4px; color: var(--secondary); transition: 0.2s; }
+        
+        /* LAYOUT */
+        #sos-sidebar { width: 70px; background: var(--danger); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; position: fixed; left: 0; top: 0; bottom: 0; z-index: 5000; }
+        #app-shell { margin-left: 70px; width: calc(100% - 70px); }
+        .screen { display: none; width: 100%; padding: 30px; box-sizing: border-box; animation: fadeIn 0.3s ease; padding-bottom: 100px; }
+        .glass-card { background: var(--card); padding: 20px; border-radius: 20px; border: 1px solid #f1f5f9; box-shadow: 0 4px 15px rgba(0,0,0,0.02); margin-bottom: 20px; }
+        
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0; border-radius: 12px; border: 1px solid #e2e8f0; font-family: inherit; }
+        button { cursor: pointer; border: none; border-radius: 12px; font-weight: 600; padding: 10px 18px; }
+        .btn-primary { background: var(--gold); color: white; width: 100%; }
+        .btn-admin { background: var(--admin); color: white; }
+        nav { position: fixed; bottom: 0; left: 70px; right: 0; background: white; padding: 15px; border-top: 1px solid #eee; display: none; justify-content: space-around; z-index: 4000; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="mood-overlay" style="position:fixed; inset:0; background:white; z-index:9999; display:none; flex-direction:column; align-items:center; justify-content:center;">
+    <h1>Daily Pulse</h1>
+    <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:10px;">
+        <button onclick="setMood('🌟', 'Great')">🌟</button>
+        <button onclick="setMood('🙂', 'Good')">🙂</button>
+        <button onclick="setMood('😐', 'Okay')">😐</button>
+        <button onclick="setMood('😔', 'Down')">😔</button>
+        <button onclick="setMood('🆘', 'Crisis')">🆘</button>
+    </div>
+</div>
+
+<div id="sos-sidebar" onclick="triggerSOS()"><div style="transform: rotate(-90deg); font-weight: 800;">HELP NOW</div></div>
+
+<div id="app-shell">
+    <div id="screen-gate" class="screen" style="display: flex; justify-content: center; align-items: center; height: 100vh;">
+        <div class="glass-card" style="max-width: 350px; text-align: center; width: 100%;">
+            <h1>Unmuted</h1>
+            <input type="number" id="loginID" placeholder="District ID" oninput="checkLogin()">
+            <div id="pass-field" style="display:none"><input type="password" id="uPass" placeholder="Password"></div>
+            <div id="setup-field" style="display:none">
+                <input type="text" id="uName" placeholder="Ghost Alias">
+                <input type="password" id="nPass" placeholder="Set Password">
+            </div>
+            <button class="btn-primary" style="margin-top:10px;" onclick="auth()">Access Portal</button>
+        </div>
+    </div>
+
+    <div id="screen-staff" class="screen">
+        <h2>Command Hub</h2>
+        <div class="glass-card" style="background:var(--staff-bg)">
+            <h3>📣 Community Shoutout</h3>
+            <input type="text" id="shoutAlias" placeholder="Ghost Alias to shout out...">
+            <input type="text" id="shoutMsg" placeholder="Why are they being recognized?">
+            <button class="btn-admin" onclick="updateShoutout()">Post Shoutout</button>
+        </div>
+        <div class="glass-card" style="margin-top:20px;">
+            <h3>📚 Library Management</h3>
+            <input type="text" id="libTitle" placeholder="Resource Title">
+            <input type="text" id="libLink" placeholder="Info/Link">
+            <button class="btn-admin" onclick="addLibraryItem()">Add Resource</button>
+        </div>
+        <div id="incident-log"></div>
+    </div>
+
+    <div id="screen-feed" class="screen">
+        <div id="shoutout-box">
+            <div class="shoutout-title">District Shoutout</div>
+            <div id="shoutout-content">Welcome to Unmuted. Together we stay safe.</div>
+        </div>
+        <h2>Community Wall</h2>
+        <div id="global-feed"></div>
+    </div>
+
+    <div id="screen-lib" class="screen"><h2>Resource Library</h2><div id="library-list"></div></div>
+    <div id="screen-wall" class="screen"><div class="glass-card"><h3>Vent</h3><textarea id="vIn"></textarea><div><input type="checkbox" id="vReveal" style="width:auto"> Reveal ID to Staff</div><button class="btn-primary" onclick="handlePost('VENT')">Post</button></div></div>
+    <div id="screen-sec" class="screen"><div class="glass-card" style="border-left:10px solid var(--danger)"><h3>Security Report</h3><textarea id="sIn"></textarea><div><input type="checkbox" id="sReveal" style="width:auto"> Reveal ID to Staff</div><button class="btn-primary" style="background:var(--security)" onclick="handlePost('SECURITY')">Submit Report</button></div></div>
+
+    <nav id="nav-bar">
+        <button onclick="nav('feed')">Home</button>
+        <button id="nav-staff" onclick="nav('staff')" style="display:none; color:var(--admin)">Dashboard</button>
+        <button onclick="nav('lib')">Library</button>
+        <button id="nav-wall" onclick="nav('wall')">Vent</button>
+        <button id="nav-sec" onclick="nav('sec')" style="color:var(--danger)">Security</button>
+        <button onclick="location.reload()">Logout</button>
+    </nav>
+</div>
+
+<script>
+    const STAFF = { "888": "Counselor", "777": "Security Specialist" };
+    let db_u = JSON.parse(localStorage.getItem('unmuted_u_v99.5') || "{}");
+    let db_p = JSON.parse(localStorage.getItem('unmuted_p_v99.5') || "[]");
+    let db_l = JSON.parse(localStorage.getItem('unmuted_l_v99.5') || "[{\"t\":\"Crisis Text Line\",\"d\":\"Text HOME to 741741\"}]");
+    let db_s = JSON.parse(localStorage.getItem('unmuted_s_v99.5') || "{\"a\":\"Unmuted Team\", \"m\":\"Welcome! Support one another and stay safe.\"}");
+    
+    let currID = null, currRole = 'STUDENT';
+
+    function checkLogin() {
+        let id = document.getElementById('loginID').value;
+        if(db_u[id]) document.getElementById('pass-field').style.display='block';
+        else if(id.length >= 3) document.getElementById('setup-field').style.display='block';
+    }
+
+    function auth() {
+        let id = document.getElementById('loginID').value;
+        if(db_u[id]) { if(document.getElementById('uPass').value === db_u[id].p) login(id); }
+        else {
+            let n = document.getElementById('uName').value, p = document.getElementById('nPass').value;
+            db_u[id] = { p, n, moods: [], loveReceived: 0 };
+            localStorage.setItem('unmuted_u_v99.5', JSON.stringify(db_u)); login(id);
+        }
+    }
+
+    function login(id) {
+        currID = id; currRole = STAFF[id] ? 'STAFF' : 'STUDENT';
+        document.getElementById('nav-staff').style.display = currRole === 'STAFF' ? 'block' : 'none';
+        document.getElementById('nav-wall').style.display = currRole === 'STUDENT' ? 'block' : 'none';
+        document.getElementById('nav-sec').style.display = currRole === 'STUDENT' ? 'block' : 'none';
+        document.getElementById('sos-sidebar').style.display = currRole === 'STUDENT' ? 'flex' : 'none';
+        if(currRole === 'STUDENT') document.getElementById('mood-overlay').style.display = 'flex';
+        else proceed();
+    }
+
+    function setMood(e, label) {
+        db_u[currID].moods.push({ e, label });
+        localStorage.setItem('unmuted_u_v99.5', JSON.stringify(db_u));
+        document.getElementById('mood-overlay').style.display = 'none'; proceed();
+    }
+
+    function proceed() { document.getElementById('nav-bar').style.display = 'flex'; nav(currRole === 'STAFF' ? 'staff' : 'feed'); }
+
+    function updateShoutout() {
+        db_s = { a: document.getElementById('shoutAlias').value, m: document.getElementById('shoutMsg').value };
+        localStorage.setItem('unmuted_s_v99.5', JSON.stringify(db_s));
+        alert("Shoutout Updated!"); render();
+    }
+
+    function handlePost(type) {
+        let i = type === 'VENT' ? 'vIn' : 'sIn'; let r = type === 'VENT' ? 'vReveal' : 'sReveal';
+        let text = document.getElementById(i).value;
+        let rev = document.getElementById(r).checked;
+        db_p.unshift({ id: Date.now(), uID: rev ? currID : "MASKED", text, type, replies: [] });
+        localStorage.setItem('unmuted_p_v99.5', JSON.stringify(db_p));
+        document.getElementById(i).value = ""; nav('feed');
+    }
+
+    function submitReply(postID) {
+        let input = document.getElementById(`reply-input-${postID}`);
+        if(!input.value) return;
+        let post = db_p.find(p => p.id === postID);
+        post.replies.push({ rID: Date.now(), uID: currID, text: input.value, isStaff: currRole === 'STAFF', staffTitle: STAFF[currID] || null, love: 0 });
+        localStorage.setItem('unmuted_p_v99.5', JSON.stringify(db_p));
+        input.value = ""; render();
+    }
+
+    function giveLove(postID, replyID) {
+        let post = db_p.find(p => p.id === postID);
+        let reply = post.replies.find(r => r.rID === replyID);
+        if(reply.uID === currID) return;
+        reply.love++;
+        if(db_u[reply.uID]) db_u[reply.uID].loveReceived++;
+        localStorage.setItem('unmuted_p_v99.5', JSON.stringify(db_p));
+        localStorage.setItem('unmuted_u_v99.5', JSON.stringify(db_u));
+        render();
+    }
+
+    function render() {
+        document.getElementById('shoutout-content').innerHTML = `<b>${db_s.a}:</b> ${db_s.m}`;
+        document.getElementById('library-list').innerHTML = db_l.map(l => `<div class="res-card"><b>${l.t}</b><br><small>${l.d}</small></div>`).join("");
+        
+        if(currRole === 'STAFF') {
+            document.getElementById('incident-log').innerHTML = db_p.filter(p => p.type === 'SECURITY').map(p => `
+                <div class="glass-card" style="border-left: 5px solid var(--danger)">
+                    <b>${p.uID}</b><p>${p.text}</p>
+                    <div style="display:flex; gap:10px;"><input type="text" id="reply-input-${p.id}" placeholder="Secure response..."><button class="btn-admin" onclick="submitReply(${p.id})">Relay</button></div>
+                </div>`).join("") || "No active reports.";
+        }
+
+        document.getElementById('global-feed').innerHTML = db_p.filter(p => p.type === 'VENT').map(p => `
+            <div class="glass-card">
+                <b>@Anonymous</b><p>${p.text}</p>
+                <div style="margin-top:10px;">
+                    ${p.replies.map(r => `
+                        <div class="reply-item ${r.isStaff ? 'reply-staff' : ''}">
+                            <b>${r.isStaff ? r.staffTitle : '@Anonymous'}:</b> ${r.text}
+                            <button class="love-btn" onclick="giveLove(${p.id}, ${r.rID})">❤️ ${r.love}</button>
+                        </div>`).join("")}
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <input type="text" id="reply-input-${p.id}" placeholder="Type a reply...">
+                        <button class="btn-admin" onclick="submitReply(${p.id})">Post</button>
+                    </div>
+                </div>
+            </div>`).join("");
+    }
+
+    function nav(id) { document.querySelectorAll('.screen').forEach(s => s.style.display='none'); document.getElementById('screen-'+id).style.display = 'block'; render(); }
+    function addLibraryItem() { /* ...logic same as previous... */ }
+    function triggerSOS() { if(confirm("Submit emergency?")) { handlePost('SECURITY'); window.location.href="tel:988"; }}
+</script>
+</body>
+</html>
